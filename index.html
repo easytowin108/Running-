@@ -2,647 +2,465 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover, maximum-scale=1.0">
-    <title>⚡ RUNNER | CHALLENGE</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Slasher Control Panel | Ultimate Master Dashboard</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            -webkit-tap-highlight-color: transparent;
-        }
-
-        :root {
-            --bg-deep: #0a0c15;
-            --bg-surface: #11161f;
-            --glass-card: rgba(30, 41, 59, 0.75);
-            --premium-gold-start: #fbbf24;
-            --premium-gold-end: #f59e0b;
-            --neon-green: #4ade80;
-            --neon-red: #ff4d4d;
-            --text-glow: 0 0 8px rgba(251, 191, 36, 0.6);
-            --border-glow: 0 0 12px rgba(251, 191, 36, 0.3);
-            --shadow-xl: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
-            --player-color: #00fbff;
-            --gold: #ffd700;
-            --green: #00ff88;
-            --red: #ff3e3e;
-        }
-
-        body {
-            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
-            background: radial-gradient(circle at 10% 20%, #121826, #02040c);
-            color: #f1f5f9;
-            min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            backdrop-filter: blur(2px);
-            overflow-x: hidden;
-        }
-
-        body::before {
-            content: '';
-            position: fixed;
-            inset: 0;
-            background-image: radial-gradient(circle at 20% 40%, rgba(251, 191, 36, 0.08) 2px, transparent 2px);
-            background-size: 40px 40px;
-            pointer-events: none;
-            z-index: 0;
-        }
-
-        #statusBanner {
-            background: linear-gradient(95deg, #dc2626, #b91c1c);
-            color: white;
-            text-align: center;
-            padding: 12px;
-            font-weight: 800;
-            font-size: 14px;
-            letter-spacing: 1px;
-            backdrop-filter: blur(10px);
-            position: fixed;
-            top: 0;
-            width: 100%;
-            max-width: 500px;
-            z-index: 2000;
-            box-shadow: 0 6px 14px rgba(0,0,0,0.4);
-            border-bottom: 1px solid #ff8a8a;
-            display: none;
-        }
-
-        .container {
-            width: 100%;
-            max-width: 500px;
-            padding: 18px 16px 90px 16px;
-            margin: 0 auto;
-            position: relative;
-            z-index: 5;
-        }
-
-        .card {
-            background: rgba(18, 25, 45, 0.7);
-            backdrop-filter: blur(12px);
-            border-radius: 2rem;
-            padding: 1.5rem;
-            border: 1px solid rgba(251, 191, 36, 0.25);
-            box-shadow: 0 20px 35px -12px rgba(0, 0, 0, 0.4);
-            transition: transform 0.2s ease;
-        }
-
-        .btn-premium {
-            background: linear-gradient(105deg, #fbbf24, #f59e0b);
-            border: none;
-            padding: 16px 20px;
-            border-radius: 60px;
-            font-weight: 800;
-            font-size: 1.1rem;
-            letter-spacing: 1px;
-            color: #0c0a1a;
-            width: 100%;
-            cursor: pointer;
-            box-shadow: 0 8px 20px rgba(245, 158, 11, 0.4);
-            transition: all 0.2s cubic-bezier(0.2, 0.9, 0.4, 1.1);
-        }
-        .btn-premium:active { transform: scale(0.97); }
-        .btn-premium:disabled {
-            background: #2d3a4e;
-            box-shadow: none;
-            color: #94a3b8;
-            cursor: not-allowed;
-        }
-
-        .stat-box {
-            background: rgba(0, 0, 0, 0.45);
-            backdrop-filter: blur(4px);
-            border-radius: 1.5rem;
-            padding: 12px 8px;
-            text-align: center;
-            border: 1px solid rgba(251, 191, 36, 0.4);
-            flex: 1;
-            margin: 0 6px;
-        }
-        .stat-box small { font-size: 11px; opacity: 0.7; letter-spacing: 0.5px; }
-        .stat-box div { font-weight: 800; font-size: 1.4rem; color: #fbbf24; text-shadow: 0 0 5px #ffb347; }
-
-        /* FULLSCREEN GAME OVERLAY (MODAL STYLE) */
-        .game-fullscreen-overlay {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: #0a0c1c;
-            z-index: 9999;
-            display: none;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            backdrop-filter: blur(10px);
-            background: radial-gradient(circle at center, #111827, #030712);
-        }
-        .game-fullscreen-container {
-            width: 100%;
-            height: 100%;
-            max-width: none;
-            background: #0a0f1a;
-            position: relative;
-            display: flex;
-            flex-direction: column;
-            overflow: hidden;
-        }
-        #fullscreenGameUI {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 18px 24px;
-            background: rgba(0,0,0,0.7);
-            backdrop-filter: blur(12px);
-            border-bottom: 2px solid rgba(251,191,36,0.5);
-            z-index: 20;
-        }
-        .fullscreen-stats {
-            font-size: 1.6rem;
-            font-weight: 800;
-            letter-spacing: 1px;
-        }
-        .fullscreen-stats span {
-            color: #fbbf24;
-            text-shadow: 0 0 8px #f59e0b;
-        }
-        #fullscreenStage {
-            flex: 1;
-            position: relative;
-            overflow: hidden;
-            background: radial-gradient(circle at 20% 30%, #121a2e, #050a14);
-            cursor: pointer;
-            width: 100%;
-            touch-action: manipulation;
-        }
-        #fullscreenGround {
-            position: absolute;
-            bottom: 0;
-            width: 100%;
-            height: 6px;
-            background: var(--player-color);
-            box-shadow: 0 0 15px var(--player-color);
-        }
-        #fullscreenPlayer {
-            width: 15%;
-            max-width: 75px;
-            min-width: 50px;
-            height: auto;
-            aspect-ratio: 1 / 1;
-            background: var(--player-color);
-            position: absolute;
-            bottom: 0;
-            left: 8%;
-            border-radius: 16px;
-            box-shadow: 0 0 28px var(--player-color);
-            z-index: 10;
-            transition: none;
-        }
-        .fullscreen-object {
-            position: absolute;
-            border-radius: 50%;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            font-weight: bold;
-            color: #fff;
-            z-index: 5;
-            font-size: clamp(18px, 5vw, 28px);
-            width: clamp(40px, 9vw, 70px);
-            height: clamp(40px, 9vw, 70px);
-        }
-        .fullscreen-coin-yellow { background: var(--gold); box-shadow: 0 0 20px var(--gold); }
-        .fullscreen-coin-green { background: var(--green); box-shadow: 0 0 25px var(--green); }
-        .fullscreen-coin-red { background: var(--red); box-shadow: 0 0 20px var(--red); }
-        .fullscreen-bomb { background: #1e1e2f; border: 3px solid #ff3e3e; border-radius: 18px; font-size: clamp(24px, 6vw, 38px); box-shadow: 0 0 18px red; }
-        .fullscreen-jump { animation: fullscreenJump 0.65s cubic-bezier(0.2,0.9,0.4,1.1); }
-        @keyframes fullscreenJump {
-            0%, 100% { bottom: 0; }
-            70% { bottom: 300px; }
-        }
-        .fullscreen-overlay-panel {
-            position: absolute;
-            inset: 0;
-            background: rgba(0, 0, 0, 0.92);
-            backdrop-filter: blur(16px);
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            z-index: 200;
-            text-align: center;
-            gap: 24px;
-        }
-        .fullscreen-overlay-panel button {
-            padding: 16px 42px;
-            font-size: 1.8rem;
-            font-weight: bold;
-            background: linear-gradient(135deg, #fbbf24, #f59e0b);
-            border: none;
-            color: #0c0a1a;
-            border-radius: 60px;
-            cursor: pointer;
-            box-shadow: 0 0 30px #fbbf24;
-            transition: transform 0.1s;
-        }
-        .fullscreen-overlay-panel button:active { transform: scale(0.96); }
-        .exit-fullscreen-btn {
-            position: absolute;
-            top: 80px;
-            right: 20px;
-            background: rgba(0,0,0,0.6);
-            padding: 12px 18px;
-            border-radius: 50px;
-            font-size: 1.2rem;
-            z-index: 300;
-            backdrop-filter: blur(8px);
-            border: 1px solid #fbbf24;
-            color: white;
-            cursor: pointer;
-            font-weight: bold;
-        }
-        .exit-fullscreen-btn i { margin-right: 8px; }
-        .active-milestone { background: linear-gradient(115deg, #fbbf2410, #1e293b); border-radius: 30px; padding: 14px; border-left: 4px solid #fbbf24; }
-        .m-table { width: 100%; border-collapse: separate; border-spacing: 0 8px; }
-        .m-table th { color: #fbbf24; font-weight: 700; font-size: 12px; padding-bottom: 6px; }
-        .m-table td { padding: 12px 4px; background: #0f172a80; border-radius: 18px; }
-        .leader-item { background: rgba(15, 23, 42, 0.6); margin: 8px 0; padding: 12px 15px; border-radius: 60px; backdrop-filter: blur(4px); border: 1px solid #334155; }
-        .prize-tag { font-size: 10px; padding: 4px 10px; border-radius: 20px; font-weight: 800; }
-        .tag-win { background: linear-gradient(145deg, #059669, #047857); color: white; }
-        .tag-lock { background: #1e293b; color: #94a3b8; border: 1px dashed #fbbf24; }
-        .gift-card { background: linear-gradient(135deg, #065f46, #022c22); border-radius: 2rem; margin: 14px 0; padding: 20px; text-align: center; border: 1px solid #fbbf24; cursor: pointer; transition: 0.1s; }
-        .code-block { font-size: 22px; font-family: monospace; letter-spacing: 2px; font-weight: bold; background: #00000066; border-radius: 18px; padding: 10px; margin-top: 12px; }
-        .copy-toast { position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%); background: #22c55e; color: #020617; font-weight: bold; padding: 8px 20px; border-radius: 60px; z-index: 10000; animation: fadeToast 1.5s ease forwards; }
-        @keyframes fadeToast { 0% { opacity: 0; transform: translateX(-50%) translateY(20px); } 15% { opacity: 1; transform: translateX(-50%) translateY(0); } 85% { opacity: 1; } 100% { opacity: 0; transform: translateX(-50%) translateY(-15px); } }
-        .bottom-nav { position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%); width: calc(100% - 32px); max-width: 460px; background: rgba(15, 23, 42, 0.9); backdrop-filter: blur(20px); display: flex; justify-content: space-around; padding: 8px 6px; border-radius: 60px; border: 1px solid rgba(251, 191, 36, 0.5); z-index: 100; }
-        .nav-item { color: #7e8ba3; text-align: center; font-size: 11px; font-weight: 600; flex: 1; cursor: pointer; padding: 6px 0; border-radius: 40px; }
-        .nav-item i { font-size: 22px; display: block; margin-bottom: 4px; }
-        .nav-item.active { background: rgba(251, 191, 36, 0.2); color: #fbbf24; }
-        .logout-btn { background: #dc2626; border-radius: 10px; border: none; padding: 10px 10px; color: white; font-weight: bold; cursor: pointer; float: right; }
-        .hidden { display: none; }
+        body { background: #0b0f19; color: #f3f4f6; font-family: sans-serif; padding: 40px 20px; margin: 0; }
+        .admin-container { max-width: 650px; margin: auto; display: flex; flex-direction: column; gap: 25px; }
+        .admin-box { background: #111827; padding: 30px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.08); box-shadow: 0 15px 30px rgba(0,0,0,0.5); }
+        h1 { font-size: 22px; color: #fbbf24; margin-top: 0; margin-bottom: 25px; display: flex; align-items: center; justify-content: center; gap: 10px; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 15px; }
+        .panel-section { background: #1f2937; padding: 15px; border-radius: 12px; margin-bottom: 15px; border: 1px solid rgba(255,255,255,0.05); display: flex; flex-direction: column; gap: 12px; }
+        .panel-header-row { display: flex; justify-content: space-between; align-items: center; }
+        .panel-title { font-size: 14px; color: #fbbf24; font-weight: bold; text-transform: uppercase; display: flex; align-items: center; gap: 6px; }
+        .form-group { text-align: left; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+        .controls-row { display: flex; gap: 15px; align-items: center; }
+        label { font-size: 11px; color: #9ca3af; text-transform: uppercase; font-weight: bold; letter-spacing: 0.5px; }
+        input[type="number"], input[type="text"] { width: 100%; padding: 10px; background: #090d16; border: 1px solid #374151; border-radius: 8px; color: #fff; font-size: 15px; box-sizing: border-box; font-weight: bold; }
+        input:focus, textarea:focus { border-color: #fbbf24; outline: none; }
+        
+        /* Toggle Switch Styling */
+        .switch { position: relative; display: inline-block; width: 50px; height: 26px; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #ef4444; transition: .3s; border-radius: 34px; }
+        .slider:before { position: absolute; content: ""; height: 18px; width: 18px; left: 4px; bottom: 4px; background-color: white; transition: .3s; border-radius: 50%; }
+        input:checked + .slider { background-color: #10b981; }
+        input:checked + .slider:before { transform: translateX(24px); }
+        .status-badge { font-size: 11px; font-weight: bold; padding: 2px 8px; border-radius: 4px; text-transform: uppercase; }
+        
+        .btn-action { width: 100%; border: none; padding: 14px; border-radius: 10px; font-size: 15px; font-weight: bold; cursor: pointer; transition: opacity 0.2s; display: flex; align-items: center; justify-content: center; gap: 8px; }
+        .btn-save { background: linear-gradient(90deg, #fbbf24, #d97706); color: #000; }
+        .btn-generate { background: linear-gradient(90deg, #3b82f6, #1d4ed8); color: #fff; }
+        .btn-upload { background: linear-gradient(90deg, #ec4899, #8b5cf6); color: #fff; }
+        .btn-copy { background: #10b981; color: #fff; width: auto; padding: 8px 15px; font-size: 12px; border-radius: 6px; }
+        .btn-action:hover { opacity: 0.9; }
+        
+        .alert { padding: 12px; border-radius: 10px; font-size: 14px; margin-top: 15px; display: none; font-weight: bold; text-align: center; }
+        .alert.success { background: rgba(16, 185, 129, 0.15); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.3); }
+        
+        .output-box { display: none; background: #1f2937; padding: 20px; border-radius: 12px; border: 1px solid #374151; margin-top: 15px; }
+        textarea { width: 100%; height: 200px; background: #090d16; color: #34d399; font-family: monospace; font-size: 12px; padding: 12px; border: 1px solid #2d3748; border-radius: 8px; resize: vertical; box-sizing: border-box; margin-top: 8px; margin-bottom: 10px; line-height: 1.5; }
+        .no-data { color: #64748b; font-size: 14px; font-style: italic; text-align: center; padding: 15px; }
+        
+        .link-display-box { background: #090d16; border: 1px dashed #fbbf24; padding: 12px; border-radius: 8px; word-break: break-all; color: #38bdf8; font-family: monospace; font-size: 12px; margin-top: 8px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
     </style>
 </head>
 <body>
 
-<div id="statusBanner"><i class="fas fa-skull-crosswalk"></i> SESSION LOCKED – COME BACK DURING OPEN HOURS </div>    
+<div class="admin-container">
 
-<div id="mainApp" class="container">
-    <section id="sec-click" class="tab-content">
-        <div class="card" style="position: relative;">
-            <p style="font-size: 10px; margin-top: 8px; text-align: right;"><i class="far fa-clock"></i> Session: <span id="openTimeText">--</span> - <span id="closeTimeText">--</span></p>
-            <h3 style="color:#FBBF24; text-align: center;"><i class="fas fa-running"></i> RUNNER CHALLENGE</h3>
-            <div style="display: flex; justify-content: space-between; margin: 15px 0 10px;">
-                <div class="stat-box"><small>⚡ YOUR UNIQUE ID</small><div id="myUID" style="font-size:13px;">--</div></div>
-                <div class="stat-box"><small>🏆 HIGH SCORE</small><div id="myBest">0</div></div>
+    <div class="admin-box">
+        <h1><i class="fas fa-sliders-h"></i> Multi-Panel Dashboard</h1>
+        <div id="dynamicPanelsContainer">
+            <div class="no-data">Loading synchronized database configurations...</div>
+        </div>
+        <button class="btn-action btn-save" id="saveBtn"><i class="fas fa-save"></i> Save Dashboard Changes</button>
+        <div class="alert success" id="successAlert"><i class="fas fa-check-circle"></i> Configurations Updated Successfully!</div>
+    </div>
+
+    <div class="admin-box">
+        <h1><i class="fas fa-shield-alt"></i> HTML Code Encryptor & Link Linker</h1>
+        
+        <div class="form-group" style="margin-bottom: 15px;">
+            <label><i class="fas fa-file-signature"></i> Assign Custom File Link ID</label>
+            <input type="text" id="uploadLinkName" placeholder="e.g., hidden_panel_5, bonus_page" value="hidden_panel_5">
+        </div>
+
+        <div class="form-group" style="margin-bottom: 15px;">
+            <label><i class="fas fa-code"></i> Paste Your Raw HTML Code Below</label>
+            <textarea id="rawHtmlInput" placeholder="<html><body><h1>Test Code</h1></body></html>..." style="height: 140px; color: #f3f4f6;"></textarea>
+        </div>
+
+        <button class="btn-action btn-upload" id="encryptUploadBtn"><i class="fas fa-link"></i> Encrypt Code & Create Secure Link</button>
+
+        <div class="output-box" id="uploadOutputContainer">
+            <label style="color: #fbbf24;"><i class="fas fa-globe"></i> Secure Executable Link (Code Hidden):</label>
+            <div class="link-display-box">
+                <span id="generatedLinkSpan">Generating...</span>
+                <button class="btn-action btn-copy" id="copyLinkBtn" style="padding: 5px 10px; font-size: 11px;"><i class="fas fa-copy"></i> Copy</button>
             </div>
-            <button class="btn-premium" id="openFullscreenGameBtn" style="margin-top: 8px;"><i class="fas fa-expand"></i> START RUNNER</button>
-            <div id="runnerMsg" style="text-align:center; font-size:13px; margin-top:15px;"><i class="fas fa-gamepad"></i> Tap START and jump over coins! Avoid bombs.</div>
-        </div>
-    </section>
-
-    <section id="sec-milestone" class="tab-content hidden">
-        <div class="card">
-            <h3 style="color: #FBBF24;"><i class="fas fa-chart-line"></i> USER MILESTONES & PRIZE POOL</h3>
-            <div id="currentStatus" class="active-milestone">🏅 Loading...</div>
-            <div style="overflow-x: auto;"><table class="m-table"><thead><tr><th>👥 TARGET USERS 🎯</th><th>🏅 WINNERS 🏆</th><th>💰 REWARD (₹)</th></tr></thead><tbody id="milestoneBody"></tbody></table></div>
-        </div>
-    </section>
-
-    <section id="sec-leader" class="tab-content hidden">
-        <div class="card">
-            <h3 style="color:#FBBF24;">🌍 GLOBAL RANKINGS</h3>
-            <div style="background:#111b29; display: inline-block; margin:10px auto; padding:6px 16px; border-radius:50px;">Total Users: <span id="totalUserCount">0</span></div>
-            <div id="leaderList" style="max-height: 430px; overflow-y: auto;"></div>
-        </div>
-    </section>
-
-    <section id="sec-gift" class="tab-content hidden">
-        <div class="card">
-            <h3 style="color:#4ADE80;"><i class="fas fa-gift"></i> MY REWARDS</h3>
-            <p style="font-size: 11px;">✨ Click any gift card to copy code ✨</p>
-            <div id="giftContainer"></div>
-        </div>
-    </section>
-</div>
-
-<nav class="bottom-nav" id="bottomNav">
-    <div class="nav-item active" onclick="showTab('sec-click', this)"><i class="fas fa-gamepad"></i>Play</div>
-    <div class="nav-item" onclick="showTab('sec-milestone', this)"><i class="fas fa-bullseye"></i>TARGET & WINNERS</div>
-    <div class="nav-item" onclick="showTab('sec-leader', this)"><i class="fas fa-trophy"></i>LEADERBOARD</div>
-    <div class="nav-item" onclick="showTab('sec-gift', this)"><i class="fas fa-wallet"></i>Gifts</div>
-</nav>
-
-<!-- FULLSCREEN GAME MODAL -->
-<div id="fullscreenGameModal" class="game-fullscreen-overlay">
-    <div class="game-fullscreen-container">
-        <div class="exit-fullscreen-btn" id="exitFullscreenGameBtn"><i class="fas fa-times-circle"></i> Exit Game</div>
-        <div id="fullscreenGameUI">
-            <div class="fullscreen-stats">🎯 SCORE: <span id="fsScore">0</span></div>
-            <div class="fullscreen-stats">🏆 BEST: <span id="fsHighScore">0</span></div>
-            <div class="fullscreen-stats">⏱️ TIME: <span id="fsTimer">0</span>s</div>
-        </div>
-        <div id="fullscreenStage">
-            <div id="fullscreenPlayer"></div>
-            <div id="fullscreenGround"></div>
-            <div id="fsStartOverlay" class="fullscreen-overlay-panel">
-                <h1 style="font-size: 3rem;">⚡ RUNNER CHALLENGE</h1>
-                <p style="font-size: 1.2rem;">🟡 +1 &nbsp;|&nbsp; 🟢 +5 &nbsp;|&nbsp; 🔴 -3 &nbsp;|&nbsp; 💣 GAME OVER</p>
-                <button id="fsStartBtn"><i class="fas fa-play"></i> START RUN</button>
-            </div>
-            <div id="fsGameOverlay" class="fullscreen-overlay-panel" style="display: none;">
-                <h1 id="fsStatusMsg">GAME OVER</h1>
-                <p style="font-size: 2rem;">🏅 YOUR SCORE: <span id="fsFinalScore">0</span></p>
-                <button id="fsRestartBtn"><i class="fas fa-redo-alt"></i> PLAY AGAIN</button>
-            </div>
+            <p style="font-size: 11px; color: #9ca3af; margin: 0;"><i class="fas fa-info-circle"></i> Is link ko open karne par aapka HTML code run hoga, par user aapka original script code <b>nahi dekh sakega</b>.</p>
         </div>
     </div>
+
+    <div class="admin-box">
+        <h1><i class="fas fa-code"></i> Panel Engine Generator</h1>
+        <div class="form-group" style="margin-bottom: 15px;">
+            <label><i class="fas fa-fingerprint"></i> Unique Panel Identifier ID</label>
+            <input type="text" id="newPanelId" placeholder="e.g. panel_, panel_" value="panel_">
+        </div>
+        <button class="btn-action btn-generate" id="generateBtn"><i class="fas fa-magic"></i> Generate User Panel Code</button>
+
+        <div class="output-box" id="outputContainer">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <label style="color: #fbbf24;"><i class="fas fa-terminal"></i> Generated Code Output:</label>
+                <button class="btn-action btn-copy" id="copyBtn"><i class="fas fa-copy"></i> Copy Code</button>
+            </div>
+            <textarea id="codeOutput" readonly></textarea>
+        </div>
+    </div>
+
 </div>
 
 <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-    import { getDatabase, ref, onValue, get, remove, set } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+    import { getDatabase, ref, get, set } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
 
-    const firebaseConfig = {
-        apiKey: "AIzaSyDntfLGyllAZ7Qzymc56E8mSWkyFzbTkYo",
-        databaseURL: "https://runnerscore-ffbbb-default-rtdb.asia-southeast1.firebasedatabase.app",
+    const firebaseConfig = { 
+        apiKey: "AIzaSyDnM9ry5JreqjRXqQVUSiaBzudXuaAF-QI", 
+        databaseURL: "https://send-message-b178e-default-rtdb.asia-southeast1.firebasedatabase.app" 
     };
+
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
+    const nodesRef = ref(db, 'admin_settings/dynamic_panels');
 
-    let MY_ID = localStorage.getItem("permanentUID");
-    if (!MY_ID) {
-        const randomDigits = Math.floor(1000000000 + Math.random() * 9000000000).toString();
-        MY_ID = "RUNNER_" + randomDigits;
-        localStorage.setItem("permanentUID", MY_ID);
-    }
-    if (!MY_ID.startsWith("RUNNER_")) {
-        const fallback = "RUNNER_" + Math.floor(1000000000 + Math.random() * 9000000000);
-        MY_ID = fallback;
-        localStorage.setItem("permanentUID", MY_ID);
-    }
+    let loadedPanels = {};
 
-    let ADMIN_SETTINGS = { gameDuration: 30, showLimit: 200, winAmount: 10, milestones: {100:{wins:10,price:50},250:{wins:20,price:150},500:{wins:40,price:300}}, openTime: "00:00", closeTime: "23:59" };
-    
-    // Full Screen Game Variables
-    let fsGameActive = false;
-    let fsRunnerScore = 0;
-    let fsTimerInterval = null;
-    let fsSpawnTimeout = null;
-    let fsCurrentSpeed = 7;
-    let fsHighScore = localStorage.getItem("rssHighScore") || 0;
-    
-    const fsStage = document.getElementById("fullscreenStage");
-    const fsPlayer = document.getElementById("fullscreenPlayer");
-    const fsScoreSpan = document.getElementById("fsScore");
-    const fsTimerSpan = document.getElementById("fsTimer");
-    const fsHighScoreSpan = document.getElementById("fsHighScore");
-    const fsStartOverlay = document.getElementById("fsStartOverlay");
-    const fsGameOverlay = document.getElementById("fsGameOverlay");
-    const fsStartBtn = document.getElementById("fsStartBtn");
-    const fsRestartBtn = document.getElementById("fsRestartBtn");
-    const fsStatusMsg = document.getElementById("fsStatusMsg");
-    const fsFinalScoreSpan = document.getElementById("fsFinalScore");
-    
-    fsHighScoreSpan.innerText = fsHighScore;
-    
-    function fsStopGame() {
-        fsGameActive = false;
-        if(fsTimerInterval) clearInterval(fsTimerInterval);
-        if(fsSpawnTimeout) clearTimeout(fsSpawnTimeout);
-        document.querySelectorAll('#fullscreenStage .fullscreen-object').forEach(obj => obj.remove());
-    }
-    
-    async function fsEndGame(msg) {
-        if(!fsGameActive) return;
-        fsGameActive = false;
-        if(fsTimerInterval) clearInterval(fsTimerInterval);
-        if(fsSpawnTimeout) clearTimeout(fsSpawnTimeout);
-        document.querySelectorAll('#fullscreenStage .fullscreen-object').forEach(obj => obj.remove());
-        fsStatusMsg.innerText = msg;
-        fsFinalScoreSpan.innerText = fsRunnerScore;
-        if(fsRunnerScore > fsHighScore) {
-            fsHighScore = fsRunnerScore;
-            localStorage.setItem("rssHighScore", fsHighScore);
-            fsHighScoreSpan.innerText = fsHighScore;
-            fsStatusMsg.innerText = "✨ NEW BEST! ✨";
-        }
-        fsGameOverlay.style.display = "flex";
-        await saveRunnerScoreToFirebase(fsRunnerScore);
-    }
-    
-    async function saveRunnerScoreToFirebase(scoreVal) {
-        const scoreRef = ref(db, `leaderboard/${MY_ID}`);
-        const snap = await get(scoreRef);
-        let best = snap.val()?.score || 0;
-        if(scoreVal > best) await set(scoreRef, { uid: MY_ID, score: scoreVal });
-        await set(ref(db, `userLogs/${MY_ID}`), { uid: MY_ID, score: scoreVal, duration: ADMIN_SETTINGS.gameDuration, timestamp: new Date().toISOString(), gameMode: "Runner" });
-        const fresh = await get(scoreRef);
-        document.getElementById('myBest').innerText = fresh.val()?.score || 0;
-        checkAppStatus();
-    }
-    
-    function fsSpawnObject() {
-        if(!fsGameActive) return;
-        const obj = document.createElement("div");
-        let rand = Math.random() * 100;
-        let typeClass = "";
-        let innerHtml = "";
-        let pointMod = 0;
-        if(rand < 55) { typeClass = "fullscreen-coin-yellow"; innerHtml = "+1"; pointMod = 1; }
-        else if(rand < 70) { typeClass = "fullscreen-coin-green"; innerHtml = "+5"; pointMod = 5; }
-        else if(rand < 82) { typeClass = "fullscreen-coin-red"; innerHtml = "-3"; pointMod = -3; }
-        else { typeClass = "fullscreen-bomb"; innerHtml = "💣"; pointMod = -999; }
-        
-        obj.className = `fullscreen-object ${typeClass}`;
-        obj.innerHTML = innerHtml;
-        let minBottom = 15, maxBottom = 160;
-        let randomBottom = Math.floor(Math.random() * (maxBottom - minBottom + 1) + minBottom);
-        obj.style.bottom = randomBottom + "px";
-        obj.style.right = "-80px";
-        fsStage.appendChild(obj);
-        
-        let pos = -80;
-        const move = setInterval(() => {
-            if(!fsGameActive) { clearInterval(move); obj.remove(); return; }
-            pos += fsCurrentSpeed;
-            obj.style.right = pos + "px";
-            const pRect = fsPlayer.getBoundingClientRect();
-            const oRect = obj.getBoundingClientRect();
-            if(pRect.right > oRect.left && pRect.left < oRect.right && pRect.bottom > oRect.top && pRect.top < oRect.bottom) {
-                if(pointMod === -999) fsEndGame("💥 BOOM! GAME OVER");
-                else {
-                    fsRunnerScore = Math.max(0, fsRunnerScore + pointMod);
-                    fsScoreSpan.innerText = fsRunnerScore;
-                }
-                obj.remove(); clearInterval(move);
+    window.addEventListener('DOMContentLoaded', loadDashboardConfigs);
+
+    async function loadDashboardConfigs() {
+        try {
+            const snapshot = await get(nodesRef);
+            const container = document.getElementById('dynamicPanelsContainer');
+            container.innerHTML = "";
+
+            if (snapshot.exists()) {
+                loadedPanels = snapshot.val();
+            } else {
+                loadedPanels = {
+                    "panel_1": { cooldown_minutes: 5, status: "active" },
+                    "panel_2": { cooldown_minutes: 10, status: "active" },
+                    "panel_3": { cooldown_minutes: 15, status: "active" }
+                };
+                await set(nodesRef, loadedPanels);
             }
-            if(pos > window.innerWidth + 200) { obj.remove(); clearInterval(move); }
-        }, 16);
-        
-        let nextDelay = Math.max(450, 1400 - (fsCurrentSpeed * 60));
-        fsSpawnTimeout = setTimeout(() => fsSpawnObject(), nextDelay);
-    }
-    
-    function fsJump() {
-        if(!fsGameActive) return;
-        if(fsPlayer.classList.contains("fullscreen-jump")) return;
-        fsPlayer.classList.add("fullscreen-jump");
-        setTimeout(() => fsPlayer.classList.remove("fullscreen-jump"), 550);
-    }
-    
-    function initFullscreenGame() {
-        const now = new Date();
-        const timeStr = `${now.getHours().toString().padStart(2,'0')}:${now.getMinutes().toString().padStart(2,'0')}`;
-        if(timeStr < ADMIN_SETTINGS.openTime || timeStr > ADMIN_SETTINGS.closeTime) {
-            alert("Game session closed! Come back during open hours.");
-            return false;
-        }
-        fsStopGame();
-        fsRunnerScore = 0;
-        fsScoreSpan.innerText = "0";
-        let duration = ADMIN_SETTINGS.gameDuration || 30;
-        fsTimerSpan.innerText = duration;
-        fsGameActive = true;
-        fsCurrentSpeed = 7;
-        fsStartOverlay.style.display = "none";
-        fsGameOverlay.style.display = "none";
-        
-        let timeLeft = duration;
-        fsTimerInterval = setInterval(() => {
-            if(!fsGameActive) { clearInterval(fsTimerInterval); return; }
-            timeLeft--;
-            fsTimerSpan.innerText = timeLeft;
-            if(timeLeft <= 0) fsEndGame("⏰ TIME'S UP!");
-        }, 1000);
-        
-        fsSpawnObject();
-        return true;
-    }
-    
-    function attachFullscreenEvents() {
-        fsStage.addEventListener("click", (e) => {
-            if(e.target.closest('#fsStartOverlay') || e.target.closest('#fsGameOverlay')) return;
-            fsJump();
-        });
-        document.addEventListener("keydown", (e) => { if(e.code === "Space" && fsGameActive) { e.preventDefault(); fsJump(); } });
-        fsStartBtn.onclick = () => initFullscreenGame();
-        fsRestartBtn.onclick = () => initFullscreenGame();
-        document.getElementById("openFullscreenGameBtn").onclick = () => {
-            document.getElementById("fullscreenGameModal").style.display = "flex";
-            if(fsStartOverlay) fsStartOverlay.style.display = "flex";
-            fsGameOverlay.style.display = "none";
-            fsStopGame();
-            fsRunnerScore = 0;
-            fsScoreSpan.innerText = "0";
-            fsTimerSpan.innerText = ADMIN_SETTINGS.gameDuration || 30;
-        };
-        document.getElementById("exitFullscreenGameBtn").onclick = () => {
-            fsStopGame();
-            document.getElementById("fullscreenGameModal").style.display = "none";
-        };
-    }
-    
-    // One-click copy for gift cards
-    function attachOneClickCopy() {
-        const container = document.getElementById('giftContainer');
-        if(container) {
-            container.onclick = (e) => {
-                const card = e.target.closest('.gift-card');
-                if(card) {
-                    const codeSpan = card.querySelector('.copy-code-text');
-                    if(codeSpan) {
-                        let code = codeSpan.getAttribute('data-code') || codeSpan.innerText.trim();
-                        if(code) { navigator.clipboard.writeText(code); showCopyToast(`🎁 "${code}" copied!`); }
-                    }
+
+            window.toggleBadgeState = (pId, isChecked) => {
+                const badge = document.getElementById(`badge_${pId}`);
+                if(badge) {
+                    badge.innerText = isChecked ? 'active' : 'deactivated';
+                    badge.style.color = isChecked ? '#10b981' : '#ef4444';
+                    badge.style.background = isChecked ? 'rgba(16, 185, 129, 0.2)' : 'rgba(239, 68, 68, 0.2)';
                 }
             };
+
+            for (const pId in loadedPanels) {
+                const currentData = loadedPanels[pId];
+                const isActive = currentData.status === "active";
+
+                const sectionHTML = `
+                    <div class="panel-section" data-id="${pId}">
+                        <div class="panel-header-row">
+                            <div class="panel-title"><i class="fas fa-layer-group"></i> ${pId.toUpperCase()}</div>
+                            <div style="display: flex; align-items: center; gap: 8px;">
+                                <span class="status-badge" id="badge_${pId}" style="background: ${isActive ? 'rgba(16,185,129,0.2)' : 'rgba(239,68,68,0.2)'}; color: ${isActive ? '#10b981' : '#ef4444'};">
+                                    ${currentData.status}
+                                </span>
+                                <label class="switch">
+                                    <input type="checkbox" id="toggle_${pId}" ${isActive ? 'checked' : ''} onchange="window.toggleBadgeState('${pId}', this.checked)">
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+                        </div>
+                        <div class="controls-row">
+                            <div class="form-group">
+                                <label>Cooldown Intermission (Minutes)</label>
+                                <input type="number" id="input_${pId}" value="${currentData.cooldown_minutes || 5}" min="1" max="1440">
+                            </div>
+                        </div>
+                    </div>
+                `;
+                container.insertAdjacentHTML('beforeend', sectionHTML);
+            }
+        } catch (err) {
+            console.error(err);
         }
     }
-    function showCopyToast(msg) { 
-        let t = document.querySelector('.copy-toast');
-        if(t) t.remove();
-        let toast = document.createElement('div'); toast.className = 'copy-toast'; toast.innerHTML = `<i class="fas fa-copy"></i> ${msg}`;
-        document.body.appendChild(toast); setTimeout(() => toast.remove(), 1500);
-    }
-    
-    // Firebase listeners
-    onValue(ref(db, 'settings'), (snap) => {
-        const data = snap.val() || {};
-        ADMIN_SETTINGS = {...ADMIN_SETTINGS, ...data};
-        document.getElementById('openTimeText').innerText = data.openTime || "00:00";
-        document.getElementById('closeTimeText').innerText = data.closeTime || "23:59";
-        if(data.forceLogoutKey && data.forceLogoutKey != localStorage.getItem("lastLogoutKey")) { localStorage.setItem("lastLogoutKey", data.forceLogoutKey); logout(); }
-        checkAppStatus();
+
+    // Save Dashboard Settings
+    document.getElementById('saveBtn').addEventListener('click', async () => {
+        const sections = document.querySelectorAll('.panel-section');
+        let dataToUpdate = {};
+        sections.forEach(sec => {
+            const id = sec.getAttribute('data-id');
+            const cooldownValue = parseInt(document.getElementById(`input_${id}`).value);
+            const statusCheck = document.getElementById(`toggle_${id}`).checked ? "active" : "deactivated";
+            if (!isNaN(cooldownValue) && cooldownValue >= 1) {
+                dataToUpdate[id] = { cooldown_minutes: cooldownValue, status: statusCheck };
+            }
+        });
+        try {
+            await set(nodesRef, dataToUpdate);
+            loadedPanels = dataToUpdate;
+            const alertBox = document.getElementById('successAlert');
+            alertBox.style.display = 'block';
+            setTimeout(() => { alertBox.style.display = 'none'; }, 3000);
+        } catch (e) { alert("Error updating database."); }
     });
-    
-    function updateMilestonesUI(userCount) {
-        const ms = ADMIN_SETTINGS.milestones || {};
-        const body = document.getElementById('milestoneBody');
-        body.innerHTML = '';
-        let unlockedWins = 0;
-        Object.keys(ms).sort((a,b)=>Number(a)-Number(b)).forEach(target => {
-            const reached = userCount >= parseInt(target);
-            if(reached) unlockedWins = ms[target].wins;
-            body.innerHTML += `<tr style="background:${reached ? '#0f2b1f30' : 'transparent'};"><td> ${target} users ${reached ? '✅' : ''} </td><td> ${ms[target].wins} winners </td><td> ₹${ms[target].price} </td></tr>`;
+
+    // ================================================================
+    // NEW LOGIC: HTML ENCRYPTION & LOCALSTORAGE EXECUTOR LINK GENERATOR
+    // ================================================================
+    document.getElementById('encryptUploadBtn').addEventListener('click', () => {
+        const rawCode = document.getElementById('rawHtmlInput').value.trim();
+        const linkId = document.getElementById('uploadLinkName').value.trim().toLowerCase().replace(/[^a-z0-9_]/g, "");
+
+        if (!rawCode || !linkId) {
+            alert("Please paste valid HTML code and assign a unique Link ID.");
+            return;
+        }
+
+        // 1. Obfuscate/Encrypt original code using Base64
+        const encryptedPayload = btoa(unescape(encodeURIComponent(rawCode)));
+
+        // 2. Save encrypted payload inside localStorage safely
+        localStorage.setItem(`secure_src_${linkId}`, encryptedPayload);
+
+        // 3. Build a standalone dynamic execution page using Data URL strategy
+        const executionEngineTemplate = `<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Execution Shield Engine</title>
+    <style>
+        body, html { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #030712; color: #fff; font-family: sans-serif; }
+        .lock-screen { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; text-align: center; }
+        iframe { border: none; width: 100%; height: 100%; display: none; }
+    </style>
+</head>
+<body>
+    <div id="loader" class="lock-screen">
+        <h3 style="color:#fbbf24;">🛡️ SECURE EXECUTION CORE ACTIVATED</h3>
+        <p style="color:#64748b; font-size:13px;">Decrypting virtual structural frames safely...</p>
+    </div>
+    <iframe id="secureSandbox" sandbox="allow-scripts allow-same-origin allow-modals allow-forms"></iframe>
+
+    <script>
+        (function() {
+            // Anti-DevTools / Anti-View-Source Shield Hooks
+            document.addEventListener('contextmenu', e => e.preventDefault());
+            document.onkeydown = function(e) {
+                if (e.keyCode == 123 || (e.ctrlKey && e.shiftKey && (e.keyCode == 73 || e.keyCode == 74 || e.keyCode == 67)) || (e.ctrlKey && e.keyCode == 85)) {
+                    return false;
+                }
+            };
+
+            const keyToken = "${linkId}";
+            const dataDump = localStorage.getItem("secure_src_" + keyToken);
+
+            if(!dataDump) {
+                document.getElementById('loader').innerHTML = "<h3 style='color:#ef4444;'>🚫 ACCESS DENIED / KEY EXPIRED</h3><p style='color:#94a3b8;'>No structural blueprint found in this local runtime layer.</p>";
+                return;
+            }
+
+            try {
+                // Decrypt source code dynamically on the fly
+                const clearCode = decodeURIComponent(escape(atob(dataDump)));
+                
+                const frame = document.getElementById('secureSandbox');
+                const frameDoc = frame.contentWindow.document;
+                
+                frameDoc.open();
+                frameDoc.write(clearCode);
+                frameDoc.close();
+
+                // Show Output, Keep Source Code Blank inside Inspector
+                document.getElementById('loader').style.display = 'none';
+                frame.style.display = 'block';
+            } catch(e) {
+                document.getElementById('loader').innerText = "Decryption Failure.";
+            }
+        })();
+    <\/script>
+</body>
+</html>`;
+
+        // Create a raw absolute independent browser link
+        const executableBlob = new Blob([executionEngineTemplate], { type: 'text/html' });
+        const finalizedLink = URL.createObjectURL(executableBlob);
+
+        // Render generated link into screen interface
+        document.getElementById('generatedLinkSpan').innerText = finalizedLink;
+        document.getElementById('uploadOutputContainer').style.display = 'block';
+        
+        // Auto copy immediately for seamless admin workflow
+        navigator.clipboard.writeText(finalizedLink).then(() => {
+            alert(`Link generated and saved in local storage under key [secure_src_${linkId}]. Link copied to clipboard!`);
         });
-        document.getElementById('currentStatus').innerHTML = `<i class="fas fa-crown"></i> ${unlockedWins} Winners Unlocked <i class="fas fa-gem"></i>`;
-        return unlockedWins;
-    }
-    
-    function initDataSync() {
-        onValue(ref(db, 'leaderboard'), (snap) => {
-            const data = snap.val() || {};
-            const users = Object.values(data).sort((a,b)=>b.score - a.score);
-            document.getElementById('totalUserCount').innerText = users.length;
-            const winnersLimit = updateMilestonesUI(users.length);
-            const listDiv = document.getElementById('leaderList');
-            listDiv.innerHTML = '';
-            users.slice(0, ADMIN_SETTINGS.showLimit || 200).forEach((u, idx) => {
-                const rank = idx+1;
-                const isWinner = rank <= winnersLimit;
-                const highlight = u.uid === MY_ID ? 'style="background: linear-gradient(95deg,#fbbf2420,#2a1e0a); border-left:4px solid #fbbf24;"' : '';
-                listDiv.innerHTML += `<div class="leader-item" ${highlight}><div style="display:flex; justify-content:space-between;"><span><strong>#${rank}</strong> ${u.uid === MY_ID ? '🔥 YOU' : (u.uid?.slice(0,14) || 'Player')}</span><span><span class="prize-tag ${isWinner ? 'tag-win' : 'tag-lock'}">${isWinner ? '₹'+ADMIN_SETTINGS.winAmount : 'locked'}</span> <span style="color:#4ade80;">${u.score}</span></span></div></div>`;
-                if(u.uid === MY_ID) document.getElementById('myBest').innerText = u.score;
-            });
+    });
+
+    // Copy Link button action
+    document.getElementById('copyLinkBtn').addEventListener('click', () => {
+        const linkTxt = document.getElementById('generatedLinkSpan').innerText;
+        navigator.clipboard.writeText(linkTxt).then(() => {
+            const btn = document.getElementById('copyLinkBtn');
+            btn.innerHTML = `<i class="fas fa-check"></i> Copied!`;
+            setTimeout(() => { btn.innerHTML = `<i class="fas fa-copy"></i> Copy`; }, 1500);
         });
-        onValue(ref(db, `gifts/${MY_ID}`), (snap) => {
-            const gifts = snap.val();
-            const container = document.getElementById('giftContainer');
-            if(!gifts || Object.keys(gifts).length === 0) { container.innerHTML = "<div style='padding:24px; text-align:center;'><i class='fas fa-inbox'></i> No rewards yet. Keep playing!</div>"; return; }
-            container.innerHTML = Object.values(gifts).map(g => `<div class="gift-card" data-code="${g.code}"><i class="fas fa-ticket-alt"></i><div>🎁 REWARD ₹${g.amount}</div><div class="code-block"><span class="copy-code-text" data-code="${g.code}" style="cursor:pointer;">${g.code}</span> <i class="fas fa-copy"></i></div><div class="click-hint"><i class="fas fa-mouse-pointer"></i> Click to copy</div></div>`).join('');
-            attachOneClickCopy();
+    });
+
+    // Infinite Panel Engine Generation Logic
+    document.getElementById('generateBtn').addEventListener('click', async () => {
+        const rawId = document.getElementById('newPanelId').value.trim().toLowerCase().replace(/[^a-z0-9_]/g, "");
+        if (!rawId) { alert("Invalid ID."); return; }
+
+        if (!loadedPanels[rawId]) {
+            loadedPanels[rawId] = { cooldown_minutes: 5, status: "active" };
+            await set(nodesRef, loadedPanels);
+            await loadDashboardConfigs();
+        }
+
+        let templateCode = `<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Direct Credit Dispatcher</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { background: #030712; color: #fff; font-family: sans-serif; text-align: center; padding: 40px 20px; margin:0; }
+        .box { background: #111827; padding: 30px; border-radius: 24px; border: 1px solid rgba(255, 255, 255, 0.08); max-width: 380px; margin: auto; box-shadow: 0 20px 40px rgba(0,0,0,0.5); }
+        .panel-badge { background: rgba(16, 185, 129, 0.1); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.2); padding: 4px 12px; border-radius: 50px; font-size: 11px; font-weight: bold; text-transform: uppercase; letter-spacing: 1px; display: inline-block; margin-bottom: 15px; }
+        .icon { font-size: 50px; color: #fbbf24; margin-bottom: 20px; }
+        .icon.animated { animation: pulse 1.5s infinite; }
+        .bar-bg { background: #1f2937; height: 8px; border-radius: 10px; margin: 25px 0; overflow: hidden; }
+        .bar-fill { background: linear-gradient(90deg, #10b981, #059669); height: 100%; width: 0%; transition: width 1s linear; }
+        .status { font-weight: bold; color: #94a3b8; font-size: 14px; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 15px; }
+        .device-display { background: #090d16; padding: 14px; border: 1px solid #1e293b; border-radius: 12px; color: #fbbf24; font-size: 16px; font-weight: bold; letter-spacing: 1px; margin-top: 10px; }
+        @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.08); } }
+    </style>
+</head>
+<body>
+    <div class="box">
+        <div class="panel-badge"><i class="fas fa-robot"></i> credit points center</div>
+        <div id="iconContainer"><i class="fas fa-bolt icon animated"></i></div>
+        <h2 style="margin:0 0 10px 0; font-size: 20px;"> Credit Points </h2>
+        <p style="color:#64748b; font-size:13px; margin:0 0 15px 0;" id="descText">Wait 2 seconds...</p>
+        <div id="deviceBox" style="display:none; margin-top: 15px; text-align: left;">
+            <span style="font-size: 11px; color: #94a3b8; text-transform: uppercase; font-weight: bold; letter-spacing: 0.5px;"><i class="fas fa-terminal"></i> User Profile name </span>
+            <div id="deviceIdLabel" class="device-display">SEARCHING...</div>
+        </div>
+        <div class="bar-bg"><div id="progress" class="bar-fill"></div></div>
+        <div id="txt" class="status">Searching...</div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getDatabase, ref, get, runTransaction, update } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+        const firebaseConfig = { 
+            apiKey: "AIzaSyDnM9ry5JreqjRXqQVUSiaBzudXuaAF-QI", 
+            databaseURL: "https://send-message-b178e-default-rtdb.asia-southeast1.firebasedatabase.app" 
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+        const CURRENT_PANEL_KEY = "__PANEL_ID__";
+
+        async function captureClientNetworkIP() {
+            try {
+                const res = await fetch('https://api.ipify.org?format=json');
+                const data = await res.json();
+                return data.ip || "Unknown-IP";
+            } catch (e) { return "Offline-Fallback"; }
+        }
+
+        function showUIStatus(title, desc, iconHtml, txtHtml, progressPct) {
+            document.getElementById('deviceBox').style.display = 'block';
+            document.getElementById('deviceIdLabel').innerText = title;
+            document.getElementById('descText').innerText = desc;
+            document.getElementById('iconContainer').innerHTML = iconHtml;
+            document.getElementById('txt').innerHTML = txtHtml;
+            document.getElementById('progress').style.width = progressPct;
+        }
+
+        window.addEventListener('DOMContentLoaded', async () => {
+            const currentIp = await captureClientNetworkIP();
+            const now = Date.now();
+            try {
+                const configSnapshot = await get(ref(db, 'admin_settings/dynamic_panels/' + CURRENT_PANEL_KEY));
+                if (!configSnapshot.exists()) {
+                    showUIStatus("CONFIGURATION MISSING!", "Please sync admin settings.", '<i class="fas fa-ban icon" style="color:#ef4444;"></i>', '<span style="color:#ef4444">CONFIG EXPIRED!</span>', "0%");
+                    return;
+                }
+                const remoteConfig = configSnapshot.val();
+                if (remoteConfig.status !== "active") {
+                    showUIStatus("PANEL DEACTIVATED BY ADMIN!", "This channel is currently offline.", '<i class="fas fa-power-off icon" style="color:#ef4444;"></i>', '<span style="color:#ef4444">DISABLED SYSTEM!</span>', "0%");
+                    return;
+                }
+
+                const cooldownMinutes = remoteConfig.cooldown_minutes || 5;
+                const cooldownMS = cooldownMinutes * 60 * 1000;
+
+                const localExpiry = localStorage.getItem('cooldown_' + CURRENT_PANEL_KEY + '_' + currentIp);
+                if (localExpiry && now < parseInt(localExpiry)) {
+                    showUIStatus("SORRY YOU ARE ALREADY CLAIMED!", "credit already add", '<i class="fas fa-lock icon" style="color:#64748b;"></i>', '<span style="color:#94a3b8">ALREADY CLAIMED!</span>', "0%");
+                    return;
+                }
+
+                showUIStatus("SCANNING NETWORK...", "User Profile Searching", '<i class="fas fa-bolt icon animated"></i>', "PROCESSING ...", "100%");
+                const snapshot = await get(ref(db, 'user_devices'));
+                const allDevices = snapshot.val() || {};
+                const matchedDeviceIds = [];
+                let hasActiveCooldown = false;
+
+                for (const deviceId in allDevices) {
+                    if (allDevices[deviceId].last_known_ip === currentIp) {
+                        const dbCooldown = allDevices[deviceId]['last_time_' + CURRENT_PANEL_KEY];
+                        if (dbCooldown && (now - dbCooldown < cooldownMS)) { hasActiveCooldown = true; }
+                        matchedDeviceIds.push(deviceId);
+                    }
+                }
+
+                if (hasActiveCooldown) {
+                    localStorage.setItem('cooldown_' + CURRENT_PANEL_KEY + '_' + currentIp, now + cooldownMS);
+                    showUIStatus("SORRY YOU ARE ALREADY CLAIMED!", "credit already add", '<i class="fas fa-lock icon" style="color:#64748b;"></i>', '<span style="color:#94a3b8">ALREADY CLAIMED!</span>', "0%");
+                    return;
+                }
+
+                if (matchedDeviceIds.length === 0) {
+                    showUIStatus("NO ACTIVE PROFILE FOUND!", "No account found matching this network IP.", '<i class="fas fa-exclamation-triangle icon" style="color:#ef4444;"></i>', '<span style="color:#ef4444">NO ACTIVE PROFILE!</span>', "0%");
+                    return;
+                }
+
+                document.getElementById('deviceIdLabel').innerText = matchedDeviceIds.length + " PROFILE(S) FOUND";
+                const creditDispatchPromises = matchedDeviceIds.map(id => {
+                    const singleCreditRef = ref(db, 'user_devices/' + id + '/credits');
+                    const deviceRef = ref(db, 'user_devices/' + id);
+                    let updates = {};
+                    updates['last_time_' + CURRENT_PANEL_KEY] = now;
+                    update(deviceRef, updates);
+                    return runTransaction(singleCreditRef, (currentBalance) => {
+                        if (currentBalance === null) return 1;
+                        return currentBalance + 1;
+                    });
+                });
+
+                await Promise.all(creditDispatchPromises);
+                localStorage.setItem('cooldown_' + CURRENT_PANEL_KEY + '_' + currentIp, now + cooldownMS);
+                showUIStatus(matchedDeviceIds.length + " PROFILE(S) FOUND", "Credits points successfully Add.", '<i class="fas fa-check-circle icon" style="color:#10b981;"></i>', '<span style="color:#10b981">1 CREDIT POINTS ADD Successfully!</span>', "100%");
+            } catch (err) { console.error(err); }
         });
-        document.getElementById('myUID').innerText = MY_ID;
-        get(ref(db, `leaderboard/${MY_ID}`)).then(snap => { if(snap.val()) document.getElementById('myBest').innerText = snap.val().score; });
-    }
-    
-    function checkAppStatus() {
-        const now = new Date();
-        const timeStr = `${now.getHours().toString().padStart(2,'0')}:${now.getMinutes().toString().padStart(2,'0')}`;
-        const closed = timeStr < ADMIN_SETTINGS.openTime || timeStr > ADMIN_SETTINGS.closeTime;
-        document.getElementById('statusBanner').style.display = closed ? 'flex' : 'none';
-        if(closed && fsGameActive) fsEndGame("SESSION CLOSED");
-    }
-    
-    window.logout = () => { localStorage.removeItem("isLoggedIn"); localStorage.removeItem("permanentUID"); location.reload(); };
-    window.showTab = (id, el) => {
-        document.querySelectorAll('.tab-content').forEach(t => t.classList.add('hidden'));
-        document.getElementById(id).classList.remove('hidden');
-        document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-        el.classList.add('active');
-    };
-    
-    // Auto-set logged in & initialize
-    localStorage.setItem("isLoggedIn", "true");
-    document.getElementById('mainApp').classList.remove('hidden');
-    document.getElementById('bottomNav').classList.remove('hidden');
-    document.getElementById('myUID').innerText = MY_ID;
-    initDataSync();
-    setInterval(checkAppStatus, 3000);
-    attachFullscreenEvents();
+    <\/script>
+</body>
+</html>`;
+
+        templateCode = templateCode.replace(/__PANEL_ID__/g, rawId);
+        document.getElementById('codeOutput').value = templateCode;
+        document.getElementById('outputContainer').style.display = 'block';
+    });
+
+    // Copy Button Action
+    document.getElementById('copyBtn').addEventListener('click', () => {
+        const textTarget = document.getElementById('codeOutput');
+        textTarget.select();
+        navigator.clipboard.writeText(textTarget.value).then(() => {
+            const btn = document.getElementById('copyBtn');
+            btn.innerHTML = `<i class="fas fa-check"></i> Copied!`;
+            setTimeout(() => { btn.innerHTML = `<i class="fas fa-copy"></i> Copy Code`; }, 2000);
+        });
+    });
 </script>
 </body>
-  </html>
+</html>
